@@ -1,121 +1,71 @@
-# 🎨 Artify Image Editor
+# Artify
 
-Artify is a **powerful and intuitive image editing application** built with **React Native**. It allows users to apply real-time transformations such as **brightness, contrast, saturation, sharpness, and filters**. The app leverages **OpenCV.js** via a WebView for advanced image processing, ensuring a seamless and performant editing experience.
+A photo editor for phones, built with React Native and Expo. It edits photos with OpenCV, and it works with no internet.
 
----
+React Native has no OpenCV of its own. So the app carries OpenCV.js inside it and runs it in a WebView that nobody sees. The app sends the photo to that hidden page once. After that it only sends settings, and gets a picture back.
 
-## ✨ Features
+## What it does
 
-✅ **Real-Time Image Editing** – Adjust brightness, contrast, saturation, and sharpness with sliders.
-✅ **Filters** – Apply grayscale, sepia, cool, warm, and vintage filters.
-✅ **Advanced Transformations** – Use OpenCV.js for thresholding, blurring, and intensity adjustments.
-✅ **Rotate Images** – Rotate images in 90-degree increments.
-✅ **Save to Gallery** – Save edited images directly to your device.
-✅ **Responsive UI** – Clean and modern design with a user-friendly interface.
-✅ **WebView Integration** – Seamlessly integrates OpenCV.js for advanced image processing.
+- **Sliders:** brightness, contrast, saturation, sharpness and intensity. The picture follows your finger. 0 means unchanged.
+- **Filters:** grayscale, sepia, cool, warm and vintage.
+- **Blur:** Gaussian softens everything, bilateral smooths surfaces and keeps edges.
+- **Threshold:** pure black and white, at a level you choose or one OpenCV picks.
+- **Rotate** in steps of 90 degrees.
+- **Undo, redo** and **Original**. Edits add up, and going back to the original can be undone too.
+- **Save** to the phone's gallery in full size, up to 16 megapixels. Larger photos are made to fit. Photos with transparency and black and white pictures are saved as PNG, the rest as JPEG.
 
----
+## How it works
 
-## 🛠 Technologies Used
+The photo is never changed. The editor keeps the photo and one set of settings, and works out the picture from the two in a fixed order: blur, sharpness, colours, threshold, rotation. Undo is therefore just an older set of settings.
 
-- **Frontend:** React Native, Expo
-- **Image Processing:** OpenCV.js (via WebView)
-- **State Management:** React Hooks (useState, useEffect)
-- **UI Components:** Tailwind CSS (via nativewind), Lucide Icons
-- **Permissions:** Expo Media Library, Expo Image Picker
-- **Build Tools:** Vite, Babel
+```
+app/                 the two screens
+components/          the hidden page (EngineView), the picture, sliders and buttons
+src/engine/          the image engine, which runs inside the hidden page
+  settings.js          what can be changed, and what "unchanged" means
+  colour.js            all colour edits as one matrix
+  pipeline.js          the OpenCV steps
+  messages.js          what the app and the page say to each other
+  page.js, browser.js  the page itself
+src/editor/          history, the app's side of the messages, and the React hook
+src/platform/        gallery and files, for phones and for the browser
+vendor/opencv/       the official OpenCV.js 4.5.0
+scripts/             puts OpenCV.js and the engine into one HTML file
+tests/               unit tests
+e2e/                 browser tests of the real screen
+```
 
----
+- **Small preview, full-size save.** The screen shows a copy of at most 1280 pixels. Blur and sharpness reach a share of the picture instead of a number of pixels, so the saved photo looks like the preview.
+- **Numbered messages.** A late answer is ignored, and while the page is busy only the newest preview is kept.
+- **No network.** The hidden page's policy blocks every connection.
 
-## 🌐 WebView Integration
+## Run it
 
-The app uses a **WebView** to load and run OpenCV.js for advanced image transformations.
-
-🔹 The WebView is styled to be invisible (`opacity: 0`, `height: 0`, `width: 0`) while still processing image data in the background.
-🔹 Image data is passed to the WebView as a **base64 string**.
-🔹 OpenCV.js processes the image (e.g., applying filters, transformations).
-🔹 The processed image is returned to the React Native app as a **base64 string** and displayed.
-
----
-
-## 📌 Setup Instructions
-
-### **Prerequisites**
-- **Node.js** (v16 or higher)
-- **Expo CLI** (`npm install -g expo-cli`)
-- **Android/iOS simulator** or a physical device
-
-### **Installation**
+You need Node 20 or newer.
 
 ```bash
-# Clone the repository
 git clone https://github.com/yasser1123/Artify.git
 cd Artify
-
-# Install dependencies
 npm install
 ```
 
-### **Run the App**
+| Command | What it does |
+| --- | --- |
+| `npm run web` | Runs the app in a browser. Saving becomes a download. |
+| `npm run android` | Builds and runs it on Android. Needs Android Studio. |
+| `npm run ios` | Builds and runs it on an iPhone or simulator. Needs a Mac with Xcode. |
+| `npm test` | Unit tests. They run the real OpenCV.js and check known pixels. |
+| `npm run test:browser` | Builds the web version and tests the real screen. The first time, run `npx playwright install chromium`. |
 
-```bash
-# Start the development server
-npm start
+After a change in `src/engine`, run `npm run build:engine`. The commands above do it for you, except `npm test`.
 
-# Run on Android
-tnpm run android
+## Known limits
 
-# Run on iOS (MacOS required)
-npm run ios
-```
+- The browser tests cover the screen and the engine. The phone parts (camera, gallery, WebView) are tested with stand-ins.
+- Each photo is encoded again when it is saved, and its date and location notes are not kept.
 
----
+## Licences
 
-## 📸 Usage
-
-1. **Open the App** – Launch Artify on your device.
-2. **Choose an Image** – Select an image from your gallery or take a new photo using the camera.
-3. **Edit the Image** – Use the sliders and tools to adjust brightness, contrast, saturation, sharpness, and apply filters.
-4. **Save the Image** – Save the edited image to your device's gallery.
-
----
-
-## 📂 Code Structure
-
-```
-artify-image-editor/  
-├── assets/                 # Static assets (images, icons)  
-├── components/             # Reusable UI components  
-├── screens/                # App screens (e.g., ImageEditorScreen)  
-├── utils/                  # Utility functions (e.g., image processing)  
-├── App.js                  # Main application entry point  
-├── README.md               # Project documentation  
-└── package.json            # Dependencies and scripts  
-```
-
----
-
-
-## 🤝 Contributing
-
-Contributions are welcome! To contribute:
-
-1. **Fork** the repository.
-2. **Create a new branch** (`git checkout -b feature/your-feature`).
-3. **Commit your changes** (`git commit -m 'Add some feature'`).
-4. **Push to the branch** (`git push origin feature/your-feature`).
-5. **Open a pull request**.
-
----
-
-
-
-## 🙌 Acknowledgments
-
-💡 **OpenCV.js** – Powerful image processing capabilities.
-
-💡 **Expo** – Simplifying React Native development.
-
-💡 **Lucide Icons** – Beautiful and customizable icons.
-
-Enjoy editing your images with **Artify**! 🎨🚀
+- OpenCV.js 4.5.0: Apache 2.0, see [vendor/opencv](vendor/opencv).
+- Poppins and Pacifico fonts: SIL Open Font License 1.1.
+- Icons: Lucide and Ionicons.
