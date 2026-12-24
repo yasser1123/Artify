@@ -40,3 +40,4 @@ assets/engine/
 # browser tests
 playwright-report/
 test-results/
+android-screens/

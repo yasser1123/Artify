@@ -12,7 +12,8 @@
     "web": "npm run build:engine && expo start --web",
     "test": "jest",
     "build:web": "npm run build:engine && expo export --platform web",
-    "test:browser": "npm run build:web && playwright test"
+    "test:browser": "npm run build:web && playwright test",
+    "measure": "node e2e/measure.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.0",
