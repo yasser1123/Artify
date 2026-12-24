@@ -2,7 +2,7 @@
 
 A photo editor for phones, built with React Native and Expo. It edits photos with OpenCV, and it works with no internet.
 
-React Native has no OpenCV of its own. So the app carries OpenCV.js inside it and runs it in a WebView that nobody sees. The app sends the photo to that hidden page once. After that it only sends settings, and gets a picture back.
+React Native does not come with OpenCV. This app carries OpenCV.js inside it and runs it in a WebView that nobody sees, so the image code is plain JavaScript and needs no native module. The app sends the photo to that hidden page once. After that it only sends settings, and gets a picture back.
 
 ## What it does
 
@@ -38,6 +38,19 @@ e2e/                 browser tests of the real screen
 - **Small preview, full-size save.** The screen shows a copy of at most 1280 pixels. Blur and sharpness reach a share of the picture instead of a number of pixels, so the saved photo looks like the preview.
 - **Numbered messages.** A late answer is ignored, and while the page is busy only the newest preview is kept.
 - **No network.** The hidden page's policy blocks every connection.
+
+## Speed
+
+A 12-megapixel photo (4000 x 3000) in Chromium 147, on a GitHub machine with 4 cores of an AMD EPYC 7763 and 16 GB of memory. Middle of three runs of `npm run measure`, 25 December 2026. A phone is slower, and has not been measured.
+
+| What | Seconds |
+| --- | ---: |
+| Tap a colour slider | 0.04 |
+| Change a filter | 0.07 |
+| Gaussian blur | 0.11 |
+| Bilateral blur | 0.43 |
+| Save in full size, filter and brightness | 0.57 |
+| Save in full size, seven edits with bilateral blur | 1.76 |
 
 ## Run it
 
