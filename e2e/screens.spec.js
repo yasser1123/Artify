@@ -45,6 +45,11 @@ test("the screens look the way they did", async ({ page }) => {
 
   await openPhoto(page, await makePhoto(page, { type: "image/jpeg", paint: landscape }));
   for (const name of TOOLS) await expect(tool(page, name).locator("svg")).toHaveCount(1);
+  const box = (name) => tool(page, name).boundingBox();
+  const [back, undo, redo, download] = [await box("Back"), await box("Undo"), await box("Redo"), await box("Save")];
+  expect(redo.x - (undo.x + undo.width)).toBeCloseTo(20, 0);
+  expect(download.x - (redo.x + redo.width)).toBeCloseTo(20, 0);
+  expect(undo.y + undo.height / 2).toBeCloseTo(back.y + back.height / 2, 0);
   await picture("2-editor");
 
   await tool(page, "Contrast").click();
@@ -56,10 +61,12 @@ test("the screens look the way they did", async ({ page }) => {
   await edit(() => tool(page, "Vintage").click());
   expect(await background(tool(page, "Vintage"))).toBe(BLUE);
   expect(await background(tool(page, "Sepia"))).toBe("rgb(64, 64, 64)");
+  expect((await box("Sepia")).width).toBeCloseTo(96, 0);
   await picture("4-filters");
 
   await tool(page, "Blur").click();
   await edit(() => tool(page, "Gaussian").click());
+  expect((await box("Gaussian")).width).toBeCloseTo(112, 0);
   await picture("5-blur");
 
   await tool(page, "Threshold").click();

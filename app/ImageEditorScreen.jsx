@@ -57,8 +57,9 @@ const BLUR_BUTTONS = [
 
 const THRESHOLD_SLIDER = [0, 254]; // all the way to the left is off
 
-const HeaderButton = ({ name, icon: Icon, onPress }) => (
-  <TouchableOpacity role="button" aria-label={name} disabled={!onPress} onPress={onPress}>
+// `style` brings the space between the buttons, which NativeWind gives to each child.
+const HeaderButton = ({ name, icon: Icon, onPress, style }) => (
+  <TouchableOpacity role="button" aria-label={name} disabled={!onPress} onPress={onPress} style={style}>
     <Icon size="24" color={onPress ? "#fff" : "#555"} />
   </TouchableOpacity>
 );
