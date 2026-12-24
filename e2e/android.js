@@ -106,6 +106,12 @@ function screen() {
   return { width, height, at: (x, y) => Array.from(pixels.subarray((Math.round(y) * width + Math.round(x)) * 4).subarray(0, 3)) };
 }
 
+// The colour just left of the line between the two halves. Only a blur mixes them there.
+function besideTheLine() {
+  const place = views().find((view) => view.id.endsWith("picture"));
+  return screen().at((place.x1 + place.x2) / 2 - 4, (place.y1 + place.y2) / 2)[0];
+}
+
 // The photo is 3:2, or 2:3 after a turn, and sits in the middle of the view called "picture".
 function colours(turned) {
   const place = views().find((view) => view.id.endsWith("picture"));
@@ -176,11 +182,15 @@ async function main(apk) {
   await expectColours("Threshold off", [LEFT, RIGHT]);
   await pressTool("Filters");
   await press("Grayscale");
+  await expectColours("Grayscale", [[124, 124, 124], [57, 57, 57]]);
+  await until("a sharp line without blur", () => besideTheLine() > 116);
   await pressTool("Blur");
   await press("Gaussian");
-  await expectColours("Grayscale and Gaussian blur", [[124, 124, 124], [57, 57, 57]]);
+  await until("a soft line with Gaussian blur", () => besideTheLine() < 112);
+  await expectColours("Gaussian blur softens the line and keeps the colours", [[124, 124, 124], [57, 57, 57]]);
   await press("Bilateral");
-  await expectColours("Grayscale and bilateral blur", [[124, 124, 124], [57, 57, 57]]);
+  await until("a sharp line again with bilateral blur", () => besideTheLine() > 116);
+  await expectColours("Bilateral blur keeps the line", [[124, 124, 124], [57, 57, 57]]);
   await press("Bilateral");
 
   await pressTool("Filters");

@@ -53,7 +53,7 @@ npm install
 | --- | --- |
 | `npm run web` | Runs the app in a browser. Saving becomes a download. |
 | `npm run android` | Builds and runs it on Android. Needs Android Studio. |
-| `npm run ios` | Builds and runs it on an iPhone or simulator. Needs a Mac with Xcode. |
+| `npm run ios` | Builds and runs it on an iPhone or simulator. Needs a Mac with Xcode. Not tried yet. |
 | `npm test` | Unit tests. They run the real OpenCV.js and check known pixels. |
 | `npm run test:browser` | Builds the web version and tests the real screen. The first time, run `npx playwright install chromium`. |
 
@@ -61,11 +61,14 @@ After a change in `src/engine`, run `npm run build:engine`. The commands above d
 
 ## Known limits
 
-- The browser tests cover the screen and the engine. The phone parts (camera, gallery, WebView) are tested with stand-ins.
+- Tested in a browser and in an Android 14 emulator, not yet on a real phone. The camera button has no test.
+- The iPhone version has never been built.
+- The largest photo tested is 12 megapixels, in a browser on a computer. A phone with little memory may refuse one that size, and then the app says so.
 - Each photo is encoded again when it is saved, and its date and location notes are not kept.
 
 ## Licences
 
 - OpenCV.js 4.5.0: Apache 2.0, see [vendor/opencv](vendor/opencv).
-- Poppins and Pacifico fonts: SIL Open Font License 1.1.
+- Poppins and Pacifico fonts: SIL Open Font License 1.1, see `assets/fonts`.
+- The photo on the start screen, `assets/New.jpg`: its source and licence are not recorded.
 - Icons: Lucide and Ionicons.
