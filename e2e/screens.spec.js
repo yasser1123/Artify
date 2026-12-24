@@ -39,7 +39,7 @@ test("the screens look the way they did", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.getByText("Art in every pixel.")).toBeVisible();
-  expect(await background(tool(page, "Gallery"))).toBe(BLUE);
+  expect(await background(page.getByRole("button", { name: "Gallery" }))).toBe(BLUE);
   await page.waitForLoadState("networkidle");
   await picture("1-start");
 

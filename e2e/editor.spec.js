@@ -217,7 +217,7 @@ test("a second photo shows the second photo, without the edits of the first", as
 test("a file that is not a photo gives a message", async ({ page }) => {
   await page.goto("/");
   const chooser = page.waitForEvent("filechooser");
-  await tool(page, "Gallery").click();
+  await page.getByRole("button", { name: "Gallery" }).click();
   await (await chooser).setFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a photo") });
   await expect.poll(() => messages.length).toBeGreaterThan(0);
   expect(messages[0]).toContain("could not be opened");
