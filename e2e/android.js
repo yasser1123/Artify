@@ -74,9 +74,17 @@ function views() {
     return { text: get("text"), label: get("content-desc"), id: get("resource-id"), type: get("class"), x1, y1, x2, y2 };
   });
   if (!found.length) throw new Error("the screen could not be read");
+  // The emulator's own home screen sometimes hangs, and Android's message covers the app.
+  const hanging = found.find(({ text }) => text.endsWith("isn't responding"));
+  if (hanging && !hanging.text.startsWith("Artify")) {
+    console.log(`    closed Android's message: ${hanging.text}`);
+    tap(found.find(({ text }) => text === "Close app"));
+    throw new Error(hanging.text);
+  }
   return found.filter((view) => view.x2 > view.x1 && view.y2 > view.y1);
 }
 
+const look = () => until("the screen to be readable", views, 30);
 const tap = ({ x1, y1, x2, y2 }) => shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`);
 const named = (name) => (view) => view.text === name || view.label === name;
 const see = (name, seconds) => until(`"${name}" on the screen`, () => views().find(named(name)), seconds);
@@ -84,16 +92,16 @@ const press = async (name, seconds) => tap(await see(name, seconds));
 
 // The tool bar scrolls sideways. The names of open panels repeat a tool's name, so take the lowest one.
 async function pressTool(name) {
-  const lowest = () => views().filter(named(name)).sort((a, b) => b.y2 - a.y2)[0];
+  const lowest = async () => (await look()).filter(named(name)).sort((a, b) => b.y2 - a.y2)[0];
   const { width, height } = screen();
   for (const [from, to] of [null, [0.8, 0.3], [0.8, 0.3], [0.8, 0.3], [0.2, 0.9], [0.2, 0.9], [0.2, 0.9], [0.2, 0.9]].map((move) => move ?? [])) {
-    const bar = views().filter((view) => view.text).sort((a, b) => b.y2 - a.y2)[0];
+    const bar = (await look()).filter((view) => view.text).sort((a, b) => b.y2 - a.y2)[0];
     if (from) {
       const y = (bar.y1 + bar.y2) >> 1;
       shell(`input swipe ${Math.round(width * from)} ${y} ${Math.round(width * to)} ${y} 400`);
       await sleep(900);
     }
-    const found = lowest();
+    const found = await lowest();
     if (found && found.y1 > height * 0.75 && found.x1 >= 0 && found.x2 <= width) return tap(found);
   }
   throw new Error(`The tool "${name}" is not in the tool bar`);
@@ -145,9 +153,6 @@ async function openNewestPhoto() {
 
 async function main(apk) {
   await addToGallery("first.png", [LEFT, RIGHT]);
-  // The emulator's own home screen sometimes hangs, and its message would cover the app.
-  // If the app itself hangs, the log says so and the last check below finds it.
-  shell("settings put global hide_error_dialogs 1");
   adb("install", "-r", apk);
   shell("cmd connectivity airplane-mode enable");
   shell("svc wifi disable; svc data disable");
