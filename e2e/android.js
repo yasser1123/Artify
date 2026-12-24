@@ -145,6 +145,9 @@ async function openNewestPhoto() {
 
 async function main(apk) {
   await addToGallery("first.png", [LEFT, RIGHT]);
+  // The emulator's own home screen sometimes hangs, and its message would cover the app.
+  // If the app itself hangs, the log says so and the last check below finds it.
+  shell("settings put global hide_error_dialogs 1");
   adb("install", "-r", apk);
   shell("cmd connectivity airplane-mode enable");
   shell("svc wifi disable; svc data disable");
@@ -228,7 +231,7 @@ async function main(apk) {
   await expectColours("A second photo shows the second photo", [[10, 120, 30], [90, 20, 160]]);
 
   const log = shell("logcat -d -v brief");
-  const errors = log.split("\n").filter((line) => /FATAL EXCEPTION|^E\/ReactNativeJS/.test(line));
+  const errors = log.split("\n").filter((line) => /FATAL EXCEPTION|^E\/ReactNativeJS/.test(line) || line.includes(`ANR in ${APP}`));
   if (errors.length) throw new Error(`The app reported errors:\n${errors.join("\n")}`);
   if (!/Active default network: none/.test(shell("dumpsys connectivity"))) throw new Error("The network came back during the test");
   console.log(`Android ${shell("getprop ro.build.version.release").trim()}, network off the whole time: all good`);
