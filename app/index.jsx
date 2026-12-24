@@ -1,117 +1,66 @@
-import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
-import {
-  ImageBackground,
-  Text,
-  TouchableOpacity,
-  View,
-  Alert,
-} from "react-native";
-import * as ImagePicker from "expo-image-picker";
-import * as MediaLibrary from "expo-media-library"; // To save images
-import TouchButton from "../components/TouchButton";
 import { useNavigation } from "@react-navigation/native";
-
-import * as ImageManipulator from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
+import { StatusBar } from "expo-status-bar";
+import React from "react";
+import { ImageBackground, Text, View } from "react-native";
+import TouchButton from "../components/TouchButton";
+import { notify } from "../src/platform/notify";
+import { maySave, preparePhoto, saveFile } from "../src/platform/photos";
 
 export default function App() {
   const image = require("../assets/New.jpg");
   const navigation = useNavigation();
 
+  const openEditor = async (photo) => {
+    try {
+      navigation.navigate("ImageEditorScreen", { imageUri: await preparePhoto(photo) });
+    } catch (error) {
+      console.error("Open error:", error);
+      notify("Error", "This photo could not be opened.");
+    }
+  };
+
   // Request permission to access the camera
   const requestCameraPermission = async () => {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert(
-        "Permission Denied",
-        "Camera permission is required to use the camera."
-      );
-    }
-    return status === "granted";
+    const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+    if (!granted) notify("Permission Denied", "Camera permission is required to use the camera.");
+    return granted;
   };
 
-  // Request permission to access the gallery
-  const requestGalleryPermission = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert(
-        "Permission Denied",
-        "Gallery permission is required to access photos."
-      );
-    }
-    return status === "granted";
-  };
-
-  // Request media library permissions to save images
-  const requestMediaLibraryPermission = async () => {
-    const { status } = await MediaLibrary.requestPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert(
-        "Permission Denied",
-        "Media library permission is required to save photos."
-      );
-    }
-    return status === "granted";
+  // Request permission to add photos to the gallery
+  const requestSavePermission = async () => {
+    const granted = await maySave();
+    if (!granted) notify("Permission Denied", "Media library permission is required to save photos.");
+    return granted;
   };
 
   // Function to open camera and save the photo to the gallery
   const openCamera = async () => {
-    const cameraGranted = await requestCameraPermission();
-    const mediaLibraryGranted = await requestMediaLibraryPermission();
-
-    if (cameraGranted && mediaLibraryGranted) {
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images, // Capture only images
-        quality: 1, // Set the quality of the image
-      });
-
-      if (!result.canceled) {
-        // Save to gallery
-        await MediaLibrary.createAssetAsync(result.assets[0].uri);
-        const uri = result.assets[0]?.uri;
-        navigation.navigate("ImageEditorScreen", { imageUri: uri });
-        Alert.alert("Photo Saved", "Your photo has been saved to the gallery.");
-      }
+    if (!(await requestCameraPermission()) || !(await requestSavePermission())) return;
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images, // Capture only images
+      quality: 1, // Set the quality of the image
+    });
+    if (result.canceled) return;
+    const [photo] = result.assets;
+    await openEditor(photo);
+    try {
+      await saveFile(photo.uri);
+      notify("Photo Saved", "Your photo has been saved to the gallery.");
+    } catch (error) {
+      console.error("Save error:", error);
+      notify("Error", "Your photo could not be saved to the gallery.");
     }
   };
 
   // Function to open gallery
-
   const openGallery = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: false,
       quality: 1,
-      base64: true,
     });
-
-    if (!result.canceled) {
-      const uri = result.assets[0]?.uri;
-
-      // Use ImageManipulator to load the image and get its manipulated result
-      try {
-        const manipResult = await ImageManipulator.manipulateAsync(
-          uri,
-          [], // No manipulation, just load the image
-          { format: ImageManipulator.SaveFormat.PNG } // Ensure the format if needed
-        );
-
-        // After manipulation, you get the manipulated URI
-        const imageUri = manipResult.uri;
-        console.log("Manipulated Image URI", imageUri);
-
-        // const imageData = await getImageMatrix(imageUri);
-        // console.log("Image Matrix", imageData);
-
-        // Pass the imageUri to the ImageEditorScreen or use it for further processing
-        navigation.navigate("ImageEditorScreen", { imageUri });
-      } catch (error) {
-        console.error("Error manipulating image:", error);
-        Alert.alert("Error", "Failed to load or manipulate image");
-      }
-    } else {
-      Alert.alert("No image selected");
-    }
+    if (result.canceled) notify("No image selected");
+    else await openEditor(result.assets[0]);
   };
 
   return (
