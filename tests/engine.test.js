@@ -138,29 +138,28 @@ describe("memory", () => {
 });
 
 describe("the saved photo looks like the preview", () => {
-  // Something like a real photo: soft shades, hard edges, thin lines and noise.
+  // Shades, a hard edge, and texture of a size that a blur of the wrong strength treats differently.
   const scene = (width, height) => {
     const random = randomNumbers(7);
     return paint(width, height, (x, y) => {
       const [u, v] = [x / width, y / height];
+      const texture = 14 * Math.sin(u * 400) * Math.sin(v * 300);
       const noise = (random() - 0.5) * 16;
-      const inBox = u > 0.2 && u < 0.5 && v > 0.3 && v < 0.7;
-      const line = Math.abs(u - 0.7) < 0.002 || Math.abs(v - 0.15) < 0.002;
-      const base = inBox ? [190, 80, 60] : line ? [20, 20, 30] : [90 + 90 * u, 110 + 60 * v, 170 - 90 * u];
-      return [...base.map((value) => value + noise), 255];
+      const base = u > 0.5 ? [190, 80, 60] : [60 + 60 * v, 110, 170 - 60 * v];
+      return [...base.map((value) => value + texture + noise), 255];
     });
   };
-  const smaller = (mat, width, height) => {
+  const smaller = (mat) => {
     const small = new cv.Mat();
-    cv.resize(mat, small, new cv.Size(width, height), 0, 0, cv.INTER_AREA);
+    cv.resize(mat, small, new cv.Size(1280, 960), 0, 0, cv.INTER_AREA);
     return small;
   };
 
   let full;
   let small;
   beforeAll(() => {
-    full = cv.matFromImageData(scene(2560, 1920));
-    small = smaller(full, 1280, 960);
+    full = cv.matFromImageData(scene(3840, 2880)); // 11 megapixels, three times the preview
+    small = smaller(full);
   });
   afterAll(() => {
     full.delete();
@@ -175,13 +174,14 @@ describe("the saved photo looks like the preview", () => {
   ])("%s", (_, settings) => {
     const saved = edit(cv, full, settings).picture;
     const shown = edit(cv, small, settings).picture;
-    const savedSmall = smaller(saved, 1280, 960);
-    const untouched = meanDifference(toPicture(small), toPicture(shown));
+    const savedSmall = smaller(saved);
+    const effect = meanDifference(toPicture(small), toPicture(shown));
     const difference = meanDifference(toPicture(savedSmall), toPicture(shown));
     [saved, shown, savedSmall].forEach((mat) => mat.delete());
-    expect(untouched).toBeGreaterThan(0.5); // the tool does something here
-    expect(difference).toBeLessThan(untouched / 2); // and does it at both sizes
-    expect(difference).toBeLessThan(1.5);
+    expect(effect).toBeGreaterThan(1); // the tool does something here
+    // And the same at both sizes. Measured: 0.01 to 0.32 of the effect, and above 0.7 when the
+    // reach is a fixed number of pixels.
+    expect(difference).toBeLessThan(effect * 0.4);
   });
 });
 

@@ -2,7 +2,7 @@ import { createBridge } from "../src/editor/bridge";
 import { NEUTRAL } from "../src/engine/settings";
 import { fakeWebView, fromFile, toFile } from "./support/hiddenPage";
 import { loadOpenCv } from "./support/opencv";
-import { atLeft, LEFT, paint, twoColours } from "./support/pictures";
+import { atLeft, LEFT, noisyEdge, paint, twoColours } from "./support/pictures";
 
 const settings = (some) => ({ ...NEUTRAL, ...some });
 const photoFile = (left) => ({ data: toFile(twoColours(left)), mime: "image/jpeg" });
@@ -58,6 +58,26 @@ describe("with the real page code and the real OpenCV behind it", () => {
     await bridge.openPhoto(photoFile([10, 120, 30, 255]));
     expect(await unfinished).toBeNull(); // nobody needs the first photo in sepia any more
     expect(leftColour(await bridge.preview(settings({ brightness: 50 })))).toEqual([60, 170, 80, 255]);
+  });
+
+  test("a new blur or sharpness replaces the one the page still remembers", async () => {
+    webView.load();
+    const photo = toFile(noisyEdge());
+    await bridge.openPhoto({ data: photo, mime: "image/jpeg" });
+    const soft = await bridge.preview(settings({ blur: "gaussian" }));
+    const smooth = await bridge.preview(settings({ blur: "bilateral" }));
+    const sharp = await bridge.preview(settings({ sharpness: 80 }));
+    const none = await bridge.preview(NEUTRAL);
+    expect(new Set([soft, smooth, sharp, none].map(({ data }) => data)).size).toBe(4);
+    expect(none.data).toBe(photo);
+  });
+
+  test("the page refuses to edit a photo that is not the open one", async () => {
+    webView.load();
+    await bridge.openPhoto(photoFile(LEFT));
+    const answer = new Promise((resolve) => (webView.onMessage = (text) => resolve(JSON.parse(text))));
+    webView.send({ type: "preview", id: 99, photo: 98, settings: NEUTRAL });
+    expect(await answer).toEqual({ type: "failed", id: 99, reason: "This photo is not open" });
   });
 
   test("a photo that cannot be read is an error, and the next photo works", async () => {
