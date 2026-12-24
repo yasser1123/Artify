@@ -32,7 +32,7 @@ src/platform/        gallery and files, for phones and for the browser
 vendor/opencv/       the official OpenCV.js 4.5.0
 scripts/             puts OpenCV.js and the engine into one HTML file
 tests/               unit tests
-e2e/                 browser tests of the real screen
+e2e/                 tests of the real app, in a browser and on Android
 ```
 
 - **Small preview, full-size save.** The screen shows a copy of at most 1280 pixels. Blur and sharpness reach a share of the picture instead of a number of pixels, so the saved photo looks like the preview.
