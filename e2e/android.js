@@ -56,9 +56,10 @@ function twoColours(width, height, [left, right]) {
   return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", header), chunk("IDAT", pixels), chunk("IEND", Buffer.alloc(0))]);
 }
 
-function addToGallery(name, colours) {
+async function addToGallery(name, colours) {
   fs.writeFileSync(name, twoColours(3000, 2000, colours));
-  adb("push", name, `/sdcard/Pictures/${name}`);
+  // Right after Android starts, its storage is not there yet.
+  await until("the phone's storage", () => adb("push", name, `/sdcard/Pictures/${name}`), 120);
   fs.unlinkSync(name);
   shell(`touch /sdcard/Pictures/${name}`);
   shell("content call --method scan_volume --uri content://media --arg external_primary");
@@ -137,7 +138,7 @@ async function openNewestPhoto() {
 }
 
 async function main(apk) {
-  addToGallery("first.png", [LEFT, RIGHT]);
+  await addToGallery("first.png", [LEFT, RIGHT]);
   adb("install", "-r", apk);
   shell("cmd connectivity airplane-mode enable");
   shell("svc wifi disable; svc data disable");
@@ -198,7 +199,7 @@ async function main(apk) {
   step("Saved");
   await press("OK");
 
-  const file = shell("find /sdcard/DCIM /sdcard/Pictures -name 'Artify-*'").trim();
+  const file = shell("find /sdcard/DCIM /sdcard/Pictures -name 'Artify-*' 2>/dev/null; true").trim();
   adb("pull", file, "saved.jpg");
   const bytes = fs.readFileSync("saved.jpg");
   let at = 2;
@@ -212,7 +213,7 @@ async function main(apk) {
   await expectColours("The saved photo, opened again from the gallery", [SEPIA[1], SEPIA[0]], { turned: true });
   await press("Back");
   await see("Gallery");
-  addToGallery("second.png", [[10, 120, 30], [90, 20, 160]]);
+  await addToGallery("second.png", [[10, 120, 30], [90, 20, 160]]);
   await openNewestPhoto();
   await expectColours("A second photo shows the second photo", [[10, 120, 30], [90, 20, 160]]);
 
