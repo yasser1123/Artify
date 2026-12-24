@@ -43,7 +43,7 @@ function resize(cv, from, to, width, height, method) {
 }
 
 // A Gaussian blur. A wide one is worked out on a smaller copy: it removes the fine detail anyway,
-// so the result looks the same, and 12 megapixels take 0.4 seconds instead of 9.
+// so the result looks the same, and 12 megapixels took 0.4 seconds instead of 9 (Node on an i5-10500H).
 function gaussian(cv, from, to, reach) {
   freeing((keep) => {
     const blur = (source, target, sigma) => {

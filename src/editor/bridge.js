@@ -34,6 +34,7 @@ export function createBridge(send) {
     if (!ready) return;
     if (request.tries === MOST_TRIES) {
       // It took the page down twice, so a third time would only repeat that for ever.
+      if (message === photo) photo = null;
       settle(request, "reject", new Error("The image engine stopped. The photo may be too large for this device"));
       return;
     }
@@ -95,6 +96,7 @@ export function createBridge(send) {
     // One preview at a time. While the page works, only the newest wish is kept,
     // so dragging a slider never builds up a queue.
     preview(settings) {
+      if (!photo) return Promise.resolve(null); // the editor was closed in the meantime
       if (previewing) {
         nextPreview?.resolve(null);
         return new Promise((resolve, reject) => {
@@ -111,7 +113,10 @@ export function createBridge(send) {
       });
     },
 
-    save: (settings) => ask({ type: "save", id: ++lastId, photo: photo.id, settings }, SAVE_PATIENCE),
+    save(settings) {
+      if (!photo) return Promise.resolve(null);
+      return ask({ type: "save", id: ++lastId, photo: photo.id, settings }, SAVE_PATIENCE);
+    },
 
     close() {
       dropEverything();

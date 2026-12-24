@@ -230,6 +230,27 @@ describe("order and lost answers", () => {
     expect(sent.filter((message) => message.type === "save")).toHaveLength(2);
   });
 
+  test("a photo that stops the page twice is not sent again when a new page starts", async () => {
+    say({ type: "ready" });
+    const opening = expect(bridge.openPhoto({ data: "abc", mime: "image/jpeg" })).rejects.toThrow("may be too large");
+    for (let i = 0; i < 2; i++) {
+      bridge.stopped();
+      say({ type: "ready" });
+    }
+    await opening;
+    bridge.stopped();
+    say({ type: "ready" });
+    expect(sent.filter((message) => message.type === "photo")).toHaveLength(2);
+  });
+
+  test("an edit or a save that comes after closing ends quietly too", async () => {
+    await open();
+    bridge.close();
+    expect(await bridge.preview(NEUTRAL)).toBeNull();
+    expect(await bridge.save(NEUTRAL)).toBeNull();
+    expect(sent).toHaveLength(0);
+  });
+
   test("closing the editor ends every wait quietly", async () => {
     await open();
     const answers = [bridge.preview(NEUTRAL), bridge.preview(NEUTRAL), bridge.save(NEUTRAL)];
