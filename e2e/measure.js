@@ -5,7 +5,7 @@ const { fork } = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { makePhoto, openPhoto, save, slide, tool } = require("./support");
+const { makePhoto, openPhoto, save, slide, sliderBox, tool } = require("./support");
 
 const RUNS = 3;
 
@@ -65,7 +65,7 @@ async function once(browser) {
   times["Change a filter"] = await untilPicture(page, () => tool(page, "Sepia").click());
   await tool(page, "Brightness").click();
   times["Tap a colour slider"] = await untilPicture(page, async () => {
-    const box = await page.getByRole("slider", { name: "Brightness" }).boundingBox();
+    const box = await sliderBox(page, "Brightness");
     await page.mouse.click(box.x + box.width * 0.6, box.y + box.height / 2);
   });
   const timedSave = async () => {

@@ -98,9 +98,16 @@ async function expectColours(page, expected, { points = HALVES, off = 4 } = {}) 
 
 const tool = (page, name) => page.getByRole("button", { name, exact: true });
 
+// Where a slider is. In its first moment on the screen it has no width yet.
+async function sliderBox(page, name) {
+  const slider = page.getByRole("slider", { name });
+  await expect.poll(async () => (await slider.boundingBox())?.width ?? 0).toBeGreaterThan(100);
+  return slider.boundingBox();
+}
+
 // Moves a slider with the mouse. `to` is a share of its length: 0 is the left end, 1 the right end.
 async function slide(page, name, to, { release = true } = {}) {
-  const box = await page.getByRole("slider", { name }).boundingBox();
+  const box = await sliderBox(page, name);
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + box.width / 2, y);
   await page.mouse.down();
@@ -121,5 +128,5 @@ const asAddress = (file) => {
 };
 
 module.exports = {
-  LEFT, RIGHT, makePhoto, twoColours, pickPhoto, openPhoto, read, shown, address, expectColours, close, tool, slide, save, asAddress,
+  LEFT, RIGHT, makePhoto, twoColours, pickPhoto, openPhoto, read, shown, address, expectColours, close, tool, sliderBox, slide, save, asAddress,
 };
