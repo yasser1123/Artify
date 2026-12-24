@@ -33,3 +33,11 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# made by scripts/build-engine.js
+assets/engine/
+
+# browser tests
+playwright-report/
+test-results/
+android-screens/

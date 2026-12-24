@@ -1,4 +1,4 @@
-package com.photoeditor
+package io.github.yasser1123.artify
 
 import android.app.Application
 import android.content.res.Configuration

@@ -1,10 +1,11 @@
 import React from 'react';
 import { TouchableOpacity, Text } from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons'; // Correct import for Ionicons
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 const TouchButton = ({ text, icon, func }) => {
   return (
     <TouchableOpacity
+      role="button"
       className="bg-primary py-2 px-6 rounded-lg flex-row items-center font-plight"
       onPress={func}
     >

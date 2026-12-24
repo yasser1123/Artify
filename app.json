@@ -1,25 +1,44 @@
 {
   "expo": {
-     "name": "Artify",
+    "name": "Artify",
     "slug": "Artify",
     "version": "1.0.0",
-    "plugins": [
-      "expo-font",
-      "expo-router"
-    ],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "scheme": "sora",
+    "scheme": "artify",
     "assetBundlePatterns": ["**/*"],
+    "plugins": [
+      "expo-font",
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Artify uses the camera to take a photo you want to edit.",
+          "photosPermission": "Artify opens the photos you choose to edit.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Artify opens the photos you choose to edit.",
+          "savePhotosPermission": "Artify saves your edited photos to your gallery."
+        }
+      ]
+    ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.yasser1123.artify"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
       },
-      "package": "com.jsm.sora"
+      "package": "io.github.yasser1123.artify"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
     }
-   
   }
 }

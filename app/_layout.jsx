@@ -1,6 +1,10 @@
 import React, { useEffect } from "react";
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
+import { NativeWindStyleSheet } from "nativewind";
+
+// In a browser too, take the styles from the class names in the code instead of a CSS file.
+NativeWindStyleSheet.setOutput({ default: "native" });
 
 const _layout = () => {
   const [fontsLoaded, error] = useFonts({

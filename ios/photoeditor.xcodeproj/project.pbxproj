@@ -295,7 +295,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.name.photoeditor;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.yasser1123.artify;
 				PRODUCT_NAME = photoeditor;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -319,7 +319,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.name.photoeditor;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.yasser1123.artify;
 				PRODUCT_NAME = photoeditor;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
