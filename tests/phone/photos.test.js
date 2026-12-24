@@ -1,7 +1,7 @@
 import * as FileSystem from "expo-file-system";
 import { manipulateAsync } from "expo-image-manipulator";
 import * as MediaLibrary from "expo-media-library";
-import { maySave, preparePhoto, readPhoto, savePicture } from "../src/platform/photos";
+import { maySave, preparePhoto, readPhoto, savePicture } from "../../src/platform/photos";
 
 // The phone's own parts, replaced by a list of what was asked of them.
 let calls;

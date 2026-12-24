@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import { createBridge } from "../src/editor/bridge";
 import { NEUTRAL } from "../src/engine/settings";
 import { fakeWebView, fromFile, toFile } from "./support/hiddenPage";

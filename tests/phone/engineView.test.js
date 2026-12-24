@@ -1,6 +1,6 @@
 import React, { createRef } from "react";
 import renderer, { act } from "react-test-renderer";
-import EngineView from "../components/EngineView";
+import EngineView from "../../components/EngineView";
 
 const mockInject = jest.fn();
 jest.mock("react-native-webview", () => {

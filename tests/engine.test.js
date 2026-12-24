@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import { edit, finish, soften } from "../src/engine/pipeline";
 import { BLURS, FILTERS, NEUTRAL } from "../src/engine/settings";
 import { countingObjects, loadOpenCv } from "./support/opencv";

@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import { canRedo, canUndo, change, redo, reset, startHistory, undo } from "../src/editor/history";
 import { NEUTRAL } from "../src/engine/settings";
 

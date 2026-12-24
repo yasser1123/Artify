@@ -52,13 +52,28 @@
     "tailwindcss": "3.3.2"
   },
   "jest": {
-    "preset": "jest-expo",
-    "testMatch": [
-      "<rootDir>/tests/**/*.test.js"
-    ],
-    "transformIgnorePatterns": [
-      "<rootDir>/vendor/",
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|nativewind|react-native-svg)"
+    "projects": [
+      {
+        "displayName": "engine",
+        "testEnvironment": "node",
+        "testMatch": [
+          "<rootDir>/tests/*.test.js"
+        ],
+        "transformIgnorePatterns": [
+          "/node_modules/",
+          "<rootDir>/vendor/"
+        ]
+      },
+      {
+        "displayName": "phone",
+        "preset": "jest-expo",
+        "testMatch": [
+          "<rootDir>/tests/phone/*.test.js"
+        ],
+        "transformIgnorePatterns": [
+          "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|nativewind|react-native-svg)"
+        ]
+      }
     ]
   }
 }
